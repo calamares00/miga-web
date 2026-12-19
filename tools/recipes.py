@@ -63,7 +63,7 @@ TEXT = {
         "more_from": "Más recetas del pack «{pack}»",
         "all_recipes": "Ver todas las recetas",
         "description": "Receta de {name}: {facts}.",
-        "license": "Receta del pack «{pack}» de Miga, publicada bajo CC BY 4.0.",
+        "from_pack": "Receta del pack «{pack}» de Miga.",
         "minutes": "{m} min", "hours": "{h} h", "hours_minutes": "{h} h {m} min",
         "campaign_index": "recetas",
     },
@@ -95,7 +95,7 @@ TEXT = {
         "more_from": "More recipes from the “{pack}” pack",
         "all_recipes": "See all recipes",
         "description": "{name} recipe: {facts}.",
-        "license": "Recipe from Miga's “{pack}” pack, published under CC BY 4.0.",
+        "from_pack": "Recipe from Miga's “{pack}” pack.",
         "minutes": "{m} min", "hours": "{h} hr", "hours_minutes": "{h} hr {m} min",
         "campaign_index": "recipes",
     },
@@ -407,7 +407,6 @@ def recipe_page(site, recipe, others, other_path, photo, credit, pack_size):
         "author": {"@type": "Organization", "name": "Miga", "url": site.page_url(lang, "")},
         "publisher": {"@type": "Organization", "name": "Miga", "url": site.page_url(lang, "")},
         "datePublished": str(pack.get("updated", "2026-01-01")),
-        "license": "https://creativecommons.org/licenses/by/4.0/",
         "recipeCategory": raw["category"],
         "recipeYield": [str(servings), rt["servings"].format(n=servings)],
         "keywords": ", ".join(dict.fromkeys([*raw.get("tags", []), raw["category"].lower(), *(x for x in (origin, cuisine) if x)])),
@@ -466,13 +465,11 @@ def recipe_page(site, recipe, others, other_path, photo, credit, pack_size):
     chips += f'<span class="chip outline">{site.icon("utensils")}{escape(rt["difficulty"][raw.get("difficulty", "MEDIUM")])}</span>'
     if origin_text:
         chips += f'<span class="chip outline">{site.icon("globe")}{escape(origin_text)}</span>'
-    lead = first_sentence(raw["notes"], 260) if raw.get("notes") else ""
     out.append(f"""<section class="page-hero recipe-hero">
   <div class="wrap">
     <nav class="crumbs" aria-label="{escape(t['breadcrumb'])}"><ol><li><a href="{pg.link('home')}">{escape(t['home_label'])}</a></li><li><a href="{pg.link('recipes')}">{escape(rt['index_name'])}</a></li><li><a href="{pack_anchor}">{escape(pack['name'])}</a></li><li><span aria-current="page">{escape(name)}</span></li></ol></nav>
     <span class="chip primary">{escape(raw['category'])}</span>
     <h1>{escape(name)}</h1>
-    {f'<p class="lead">{escape(lead)}</p>' if lead else ''}
     <div class="recipe-facts">{chips}</div>
   </div>
 </section>
@@ -527,7 +524,7 @@ def recipe_page(site, recipe, others, other_path, photo, credit, pack_size):
     out.append(f"""<section class="wrap recipe-body">
   <div class="recipe-ingredients"><h2>{escape(rt['ingredients'])}</h2>{ingredient_html}</div>
   <div class="recipe-method"><h2>{escape(rt['steps'])}</h2>{step_html}{notes}{health}
-    <p class="muted small">{escape(rt['license'].format(pack=pack['name']))}</p>
+    <p class="muted small">{escape(rt['from_pack'].format(pack=pack['name']))}</p>
   </div>
 </section>
 """)
