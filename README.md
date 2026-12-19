@@ -12,19 +12,22 @@ it works at `https://calamares00.github.io/miga-web/` and on its own domain alik
 | :--- | :--- |
 | `index.html`, `en/index.html` | Home page in Spanish and English (generated): hero, showcase and links to each section |
 | `funciones/`, `salud/`, `asistente/`, `familia/`, `packs/index.html`, `preguntas/` | Section pages in Spanish (generated); in English under `en/` as `features/`, `health/`, `assistant/`, `family/`, `packs/`, `faq/` |
+| `recetas/`, `en/recipes/` | One page per pack recipe and an index per language (generated from miga-packs by `tools/recipes.py`) |
 | `privacy/`, `en/privacy/` | Privacy policy (generated from `content/privacy-*.md`) |
 | `packs/catalog.json` | Official recipe packs catalogue the app reads by default |
 | `assets/` | Styles, script, logo, app screens and miga-server screenshots |
 | `content/` | Privacy policy sources: the same text as `PRIVACY.md` in the app |
 | `tools/build.py` | Builds the HTML pages from the texts it holds |
+| `tools/recipes.py` | Recipe pages and their photos (`assets/img/recipes/`), called by `build.py` |
 | `tools/screens.py` | Turns the app's screenshots into `assets/img/screens/{es,en}/*.webp` |
 | `tools/og.mjs` | Draws `assets/img/og.png`, the preview when the site is shared |
 
 ## Editing
 
 ```bash
-pip install markdown
+pip install markdown pyyaml pillow
 python3 tools/build.py        # after changing texts in tools/build.py or content/*.md
+                              # reads the recipes from ../miga-packs (--packs PATH for another checkout)
 python3 -m http.server        # preview at http://localhost:8000
 ```
 
@@ -46,11 +49,15 @@ The packs live in the public repository
 the packs of each language with the covers in `assets/img/packs/<id>.jpg` (a copy of
 `packs/<id>/cover.jpg` from miga-packs), so the site makes no third-party requests.
 
+### Recipe pages
+
+`tools/recipes.py` turns every recipe of the catalogue's packs into a page with schema.org `Recipe`
+data, the dish photo (WebP) with its credit, and a link to Google Play tagged with the recipe as
+campaign. See `CLAUDE.md` for the details.
+
 ### Google Play
 
-While Miga is in closed testing, `PLAY_PUBLIC = False` in `tools/build.py` makes the download
-buttons ask people to join the beta by email. Set it to `True` once the app is in production and
-the buttons link to its Play Store page.
+The download buttons link to Miga's Play Store page (`PLAY_URL` in `tools/build.py`).
 
 ## Publishing
 

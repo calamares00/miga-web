@@ -1,14 +1,18 @@
-"""Builds the static website: index.html (Spanish), en/index.html and the privacy pages.
+"""Builds the static website: index.html (Spanish), en/index.html, the section and privacy pages,
+and one page per recipe of the packs (tools/recipes.py, read from a checkout of miga-packs).
 
 Texts live here, one dictionary per language; the privacy pages come from content/privacy-*.md
 (the same text as PRIVACY.md and the copy inside the app). Every link is relative, so the site
 works at https://calamares00.github.io/miga-web/ and on its own domain alike.
 
-    pip install markdown
-    python3 tools/build.py
+    pip install markdown pyyaml pillow
+    python3 tools/build.py [--packs ../miga-packs]
 """
+import argparse
 import hashlib
 import json
+import os
+import sys
 import unicodedata
 from html import escape
 from pathlib import Path
@@ -281,6 +285,7 @@ ES = {
     "packs_example_title": "Ejemplo de catalog.json",
     "packs_cta": "Repositorio de packs",
     "packs_available": "Packs disponibles",
+    "recipes_link": "¿No sabes qué cocinar? Mira todas las recetas de los packs",
     "faq_head": ("Preguntas frecuentes", "", "Ayuda"),
     "faq_get": ("¿Dónde descargo Miga?", "En Google Play, gratis, para Android 8.0 o superior."),
     "faq": [
@@ -303,7 +308,7 @@ ES = {
     "footer_tagline": "El recetario de tu familia y tu lista de la compra, en tu móvil.",
     "footer_cols": [
         ("Miga", [("features", "Funciones"), ("favorites", "Favoritos"), ("health", "Salud"), ("assistant", "Asistente de cocina"), ("faq", "Preguntas frecuentes")]),
-        ("Más", [("sync", "Servidor de sincronización"), ("packs", "Packs de recetas"), (SERVER_REPO, "miga-server"), (PACKS_REPO, "miga-packs")]),
+        ("Más", [("sync", "Servidor de sincronización"), ("packs", "Packs de recetas"), ("recipes", "Recetas"), (SERVER_REPO, "miga-server"), (PACKS_REPO, "miga-packs")]),
         ("Legal", [("privacy", "Política de privacidad"), (f"mailto:{CONTACT}", "Contacto")]),
     ],
     "legal": f"© {YEAR} Calamares. Las recetas de los packs se publican bajo CC BY 4.0.",
@@ -509,6 +514,7 @@ EN = {
     "packs_example_title": "Sample catalog.json",
     "packs_cta": "Packs repository",
     "packs_available": "Available packs",
+    "recipes_link": "Not sure what to cook? Browse every recipe in the packs",
     "faq_head": ("Frequently asked questions", "", "Help"),
     "faq_get": ("Where do I get Miga?", "On Google Play, free, for Android 8.0 or later."),
     "faq": [
@@ -531,7 +537,7 @@ EN = {
     "footer_tagline": "Your family recipe book and shopping list, on your phone.",
     "footer_cols": [
         ("Miga", [("features", "Features"), ("favorites", "Favourites"), ("health", "Health"), ("assistant", "Cooking assistant"), ("faq", "FAQ")]),
-        ("More", [("sync", "Sync server"), ("packs", "Recipe packs"), (SERVER_REPO, "miga-server"), (PACKS_REPO, "miga-packs")]),
+        ("More", [("sync", "Sync server"), ("packs", "Recipe packs"), ("recipes", "Recipes"), (SERVER_REPO, "miga-server"), (PACKS_REPO, "miga-packs")]),
         ("Legal", [("privacy", "Privacy policy"), (f"mailto:{CONTACT}", "Contact")]),
     ],
     "legal": f"© {YEAR} Calamares. Recipes in the packs are published under CC BY 4.0.",
@@ -551,6 +557,7 @@ PAGES = {
     "packs": {"es": "packs/", "en": "packs/"},
     "faq": {"es": "preguntas/", "en": "faq/"},
     "privacy": {"es": "privacy/", "en": "privacy/"},
+    "recipes": {"es": "recetas/", "en": "recipes/"},
 }
 SECTIONS = ["features", "favorites", "health", "assistant", "sync", "packs", "faq"]
 
@@ -608,9 +615,12 @@ class Page:
     """Where a page is: its language texts [t], its [key] in PAGES and the relative paths from it to
     the site root ([root], where assets/ is) and to its language's home page ([home])."""
 
-    def __init__(self, t, key):
+    def __init__(self, t, key, path=None, alternates=None):
         self.t, self.key, self.lang = t, key, t["lang"]
-        self.path = PAGES[key][self.lang]
+        self.path = PAGES[key][self.lang] if path is None else path
+        # The same page in each language ({lang: path}); a recipe may exist in only one.
+        self.alternates = alternates or {lang: PAGES[key][lang] for lang in ("es", "en")}
+        self.play_url = PLAY_URL
         depth = self.path.count("/") + (1 if self.lang == "en" else 0)
         self.root = "../" * depth
         self.home = "../" * self.path.count("/")
@@ -623,7 +633,7 @@ class Page:
 
     def other_language(self):
         other = "es" if self.lang == "en" else "en"
-        return (self.root + ("en/" if other == "en" else "") + PAGES[self.key][other]) or "./"
+        return (self.root + ("en/" if other == "en" else "") + self.alternates.get(other, PAGES[self.key][other])) or "./"
 
 
 def page_url(lang, page_path):
@@ -668,9 +678,12 @@ CLOUDFLARE_ANALYTICS = (
 )
 
 
-def head(pg, title, description, extra=""):
+def head(pg, title, description, extra="", image=None, og_type="website"):
     t, root = pg.t, pg.root
-    alternates = "".join(f'<link rel="alternate" hreflang="{lang}" href="{page_url(lang, PAGES[pg.key][lang])}">\n' for lang in ("es", "en"))
+    alternates = ""
+    if len(pg.alternates) > 1:
+        alternates = "".join(f'<link rel="alternate" hreflang="{lang}" href="{page_url(lang, path)}">\n' for lang, path in pg.alternates.items())
+        alternates += f'<link rel="alternate" hreflang="x-default" href="{page_url("es", pg.alternates["es"])}">\n'
     url = page_url(t["lang"], pg.path)
     return f"""<!doctype html>
 <html lang="{t['lang']}" data-theme="dark">
@@ -680,17 +693,16 @@ def head(pg, title, description, extra=""):
 <title>{escape(title)}</title>
 <meta name="description" content="{escape(description)}">
 <meta name="theme-color" content="#0f1310">
-<meta property="og:type" content="website">
+<meta property="og:type" content="{og_type}">
 <meta property="og:site_name" content="Miga">
 <meta property="og:locale" content="{'es_ES' if t['lang'] == 'es' else 'en_GB'}">
 <meta property="og:title" content="{escape(title)}">
 <meta property="og:description" content="{escape(description)}">
-<meta property="og:image" content="{SITE_URL}assets/img/og.png">
+<meta property="og:image" content="{image or SITE_URL + 'assets/img/og.png'}">
 <meta property="og:url" content="{url}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="{url}">
-{alternates}<link rel="alternate" hreflang="x-default" href="{page_url('es', PAGES[pg.key]['es'])}">
-{extra}<link rel="icon" href="{root}assets/img/logo.svg" type="image/svg+xml">
+{alternates}{extra}<link rel="icon" href="{root}assets/img/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{root}assets/style.css?v={asset_version('style.css')}">
 {CLOUDFLARE_ANALYTICS}
 <script>
@@ -725,9 +737,9 @@ def nav(pg):
 """
 
 
-def downloads(t):
+def downloads(t, url=PLAY_URL):
     return f"""<div class="hero-actions">
-        <a class="btn primary" href="{PLAY_URL}">{icon('play')}{escape(t['play'])}</a>
+        <a class="btn primary" href="{escape(url)}">{icon('play')}{escape(t['play'])}</a>
       </div>"""
 
 
@@ -818,7 +830,7 @@ def cta(pg):
   <div class="cta">
     <h2>{escape(t['cta_title'])}</h2>
     <p>{escape(t['cta_text'])}</p>
-    {downloads(t)}
+    {downloads(t, pg.play_url)}
   </div>
 </section>
 """
@@ -921,7 +933,8 @@ def home(t):
       <div class="dcard-shot"><img src="{screen(img, t, shot)}" alt="" loading="lazy" width="360" height="781"></div>
       <div class="dcard-text"><h3>{escape(name)}</h3><p>{escape(blurb)}</p><span class="more">{escape(t['more'])} →</span></div>
     </a>""")
-    out.append(f'<section class="wrap" id="{"secciones" if t["lang"] == "es" else "sections"}">{section_head(title, text, chip)}<div class="discover">{"".join(cards)}</div></section>\n')
+    out.append(f'<section class="wrap" id="{"secciones" if t["lang"] == "es" else "sections"}">{section_head(title, text, chip)}<div class="discover">{"".join(cards)}</div>'
+               f'<p class="recipes-link"><a href="{pg.link("recipes")}">{icon("book")}{escape(t["recipes_link"])} →</a></p></section>\n')
 
     out.append(cta(pg))
     out.append("</main>\n")
@@ -1051,6 +1064,7 @@ def packs_page(t):
 </section>
 {wavy()}<section class="wrap">
   <h2 class="subhead">{escape(t['packs_available'])}</h2>
+  <p class="recipes-link"><a href="{pg.link('recipes')}">{icon('book')}{escape(t['recipes_link'])} →</a></p>
   {pack_cards(t, pg.img)}
 </section>
 """
@@ -1110,6 +1124,12 @@ def privacy(t, source):
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Builds the Miga website.")
+    parser.add_argument("--packs", default=os.environ.get("MIGA_PACKS", ROOT.parent / "miga-packs"), type=Path,
+                        help="checkout of calamares00/miga-packs for the recipe pages (default: ../miga-packs or $MIGA_PACKS)")
+    args = parser.parse_args()
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import recipes
     builders = {"home": home, "features": features_page, "favorites": favorites_page, "health": health_page, "assistant": assistant_page,
                 "sync": sync_page, "packs": packs_page, "faq": faq_page}
     pages = {}
@@ -1118,13 +1138,18 @@ def main():
         for key, build in builders.items():
             pages[base / PAGES[key][t["lang"]] / "index.html"] = build(t)
         pages[base / "privacy" / "index.html"] = privacy(t, ROOT / "content" / f"privacy-{t['lang']}.md")
+    recipe_pages, recipe_urls = recipes.build_pages(sys.modules[__name__], args.packs)
+    pages.update(recipe_pages)
     urls = "".join(f"  <url><loc>{page_url(lang, PAGES[key][lang])}</loc></url>\n" for key in PAGES for lang in ("es", "en"))
+    urls += "".join(f"  <url><loc>{page_url(lang, path)}</loc></url>\n" for lang, path in recipe_urls)
     pages[ROOT / "sitemap.xml"] = f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n'
     pages[ROOT / "robots.txt"] = f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}sitemap.xml\n"
     for path, html in pages.items():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(html, encoding="utf-8")
-        print("wrote", path.relative_to(ROOT))
+        if path.parent.parent.name not in ("recetas", "recipes"):
+            print("wrote", path.relative_to(ROOT))
+    print(f"wrote {len(recipe_pages)} recipe pages")
 
 
 if __name__ == "__main__":
