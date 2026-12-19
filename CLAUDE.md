@@ -62,3 +62,8 @@ and `pillow` as well as `markdown`.
 `openrouter/index.html` is hand-written (not built by `tools/build.py`): the `callback_url` of the
 app's "Connect with OpenRouter" (OAuth PKCE). It hands `?code=` to the app (`miga://openrouter`)
 and shows it to paste by hand. Keep it out of the sitemap.
+
+## Google Search Console
+
+`googleed2ce576c1a50c3a.html` at the root verifies the site in Google Search Console. Keep it
+(verification is lost without it) and out of the sitemap.
