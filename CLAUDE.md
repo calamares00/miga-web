@@ -43,7 +43,7 @@ Spanish packs, `en/recipes/<slug>/` for English ones, plus an index per language
 pages match the catalogue (the build fails if a catalogue pack is missing there). Needs `pyyaml`
 and `pillow` as well as `markdown`.
 
-- Recipes are only taken from miga-packs (Miga's own). Never add recipes from other
+- Recipes are only taken from miga-packs (Miga's own, CC BY 4.0). Never add recipes from other
   sites or books.
 - Each page has schema.org `Recipe` and `BreadcrumbList` JSON-LD (checked at build time by
   `check_recipe_data`), hreflang to the other language when the two recipes of a family match

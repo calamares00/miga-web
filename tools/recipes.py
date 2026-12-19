@@ -63,7 +63,7 @@ TEXT = {
         "more_from": "Más recetas del pack «{pack}»",
         "all_recipes": "Ver todas las recetas",
         "description": "Receta de {name}: {facts}.",
-        "from_pack": "Receta del pack «{pack}» de Miga.",
+        "license": "Receta del pack «{pack}» de Miga, publicada bajo CC BY 4.0.",
         "minutes": "{m} min", "hours": "{h} h", "hours_minutes": "{h} h {m} min",
         "campaign_index": "recetas",
     },
@@ -95,7 +95,7 @@ TEXT = {
         "more_from": "More recipes from the “{pack}” pack",
         "all_recipes": "See all recipes",
         "description": "{name} recipe: {facts}.",
-        "from_pack": "Recipe from Miga's “{pack}” pack.",
+        "license": "Recipe from Miga's “{pack}” pack, published under CC BY 4.0.",
         "minutes": "{m} min", "hours": "{h} hr", "hours_minutes": "{h} hr {m} min",
         "campaign_index": "recipes",
     },
@@ -407,6 +407,7 @@ def recipe_page(site, recipe, others, other_path, photo, credit, pack_size):
         "author": {"@type": "Organization", "name": "Miga", "url": site.page_url(lang, "")},
         "publisher": {"@type": "Organization", "name": "Miga", "url": site.page_url(lang, "")},
         "datePublished": str(pack.get("updated", "2026-01-01")),
+        "license": "https://creativecommons.org/licenses/by/4.0/",
         "recipeCategory": raw["category"],
         "recipeYield": [str(servings), rt["servings"].format(n=servings)],
         "keywords": ", ".join(dict.fromkeys([*raw.get("tags", []), raw["category"].lower(), *(x for x in (origin, cuisine) if x)])),
@@ -524,7 +525,7 @@ def recipe_page(site, recipe, others, other_path, photo, credit, pack_size):
     out.append(f"""<section class="wrap recipe-body">
   <div class="recipe-ingredients"><h2>{escape(rt['ingredients'])}</h2>{ingredient_html}</div>
   <div class="recipe-method"><h2>{escape(rt['steps'])}</h2>{step_html}{notes}{health}
-    <p class="muted small">{escape(rt['from_pack'].format(pack=pack['name']))}</p>
+    <p class="muted small">{escape(rt['license'].format(pack=pack['name']))}</p>
   </div>
 </section>
 """)
