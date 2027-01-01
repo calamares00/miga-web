@@ -59,6 +59,8 @@ ICONS = {
     "menu": '<path d="M4 6h16M4 12h16M4 18h16"/>',
     "check": '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
     "play": '<path d="m6 3 14 9-14 9V3z"/>',
+    # Filled, unlike the other icons (Simple Icons, CC0).
+    "apple": '<path fill="currentColor" stroke="none" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/>',
     "link": '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
     "volume": '<path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="M16 9a5 5 0 0 1 0 6M19.4 18.4a9 9 0 0 0 0-12.7"/>',
     "image": '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/>',
@@ -95,6 +97,7 @@ ES = {
     "nav": [("features", "Funciones"), ("favorites", "Favoritos"), ("health", "Salud"), ("assistant", "Asistente"), ("sync", "Familia"), ("packs", "Packs"), ("faq", "Preguntas")],
     "theme": "Cambiar tema", "menu": "Menú", "get": "Descargar",
     "badge": "Disponible en Google Play",
+    "iphone_soon": "Próximamente en iPhone",
     "hero_title": "Tus recetas. Tus libros. <em>Tu cocina.</em>",
     "hero_lead": "Miga guarda las recetas de tu familia en libros con su portada, te acompaña paso a paso mientras cocinas, te avisa de los alérgenos que te importan y organiza la compra por los pasillos de tu supermercado. Sin cuentas, sin anuncios y con todo guardado en tu móvil.",
     "play": "Google Play",
@@ -300,7 +303,7 @@ ES = {
         ("¿Puedo seguir a mis cocineros de YouTube e Instagram?", "Sí. En Favoritos, pega el enlace de un canal de YouTube o de un perfil de Instagram (o compártelo con Miga) y verás sus últimos vídeos y reels: 15 en YouTube y 6 en Instagram. Guarda los que te gusten e impórtalos como receta. Miga los consulta directamente, sin cuenta; las cuentas privadas no se pueden seguir."),
         ("¿Y recetas de YouTube?", "Sí. Pega el enlace de un vídeo o un Short, o compártelo desde YouTube con Miga. Si la descripción trae la receta o enlaza a la web del autor, Miga la importa de ahí; si no, Gemini puede ver el vídeo (lo que se dice y lo que sale escrito en pantalla). Los demás asistentes solo leen la descripción."),
         ("¿Y recetas de Instagram?", "Sí. Pega el enlace de una publicación o un reel, o compártelo desde Instagram con Miga. Si el texto trae los ingredientes y los pasos, Miga los lee sin el asistente; si no, el asistente lee el texto o escucha el vídeo (con Gemini, OpenAI, Groq o Mistral). Las publicaciones privadas no se pueden importar."),
-        ("¿Hay versión para iPhone?", "De momento Miga es solo para Android (8.0 o superior)."),
+        ("¿Hay versión para iPhone?", "Próximamente. De momento Miga está disponible solo para Android (8.0 o superior)."),
         ("¿Qué datos usa de Open Food Facts?", "Al escanear un código o buscar un producto se envía ese código o ese texto a Open Food Facts para obtener su ficha. Los datos son abiertos (licencia ODbL)."),
     ],
     "cta_title": "Empieza tu recetario hoy",
@@ -324,6 +327,7 @@ EN = {
     "nav": [("features", "Features"), ("favorites", "Favourites"), ("health", "Health"), ("assistant", "Assistant"), ("sync", "Family"), ("packs", "Packs"), ("faq", "FAQ")],
     "theme": "Switch theme", "menu": "Menu", "get": "Download",
     "badge": "Available on Google Play",
+    "iphone_soon": "Coming soon to iPhone",
     "hero_title": "Your recipes. Your books. <em>Your kitchen.</em>",
     "hero_lead": "Miga keeps your family's recipes in books with their own covers, guides you step by step while you cook, flags the allergens that matter to you and sorts the shopping by your supermarket's aisles. No accounts, no ads, and everything stays on your phone.",
     "play": "Google Play",
@@ -529,7 +533,7 @@ EN = {
         ("Can I follow my favourite cooks on YouTube and Instagram?", "Yes. In Favourites, paste the link to a YouTube channel or an Instagram profile (or share it to Miga) and you will see their latest videos and reels: 15 on YouTube and 6 on Instagram. Save the ones you like and import them as recipes. Miga reads them directly, without an account; private accounts cannot be followed."),
         ("What about recipes from YouTube?", "Yes. Paste the link to a video or a Short, or share it from YouTube to Miga. If the description has the recipe or links to the author's website, Miga imports it from there; otherwise Gemini can watch the video (what is said and what is written on screen). The other assistants only read the description."),
         ("What about recipes from Instagram?", "Yes. Paste the link to a post or reel, or share it from Instagram to Miga. If the caption has the ingredients and steps, Miga reads them without the assistant; otherwise the assistant reads the caption or listens to the video (with Gemini, OpenAI, Groq or Mistral). Private posts cannot be imported."),
-        ("Is there an iPhone version?", "For now Miga is Android only (8.0 or newer)."),
+        ("Is there an iPhone version?", "Coming soon. For now Miga is only available for Android (8.0 or newer)."),
         ("What does it send to Open Food Facts?", "When you scan a barcode or search for a product, that code or text goes to Open Food Facts to fetch its sheet. The data is open (ODbL licence)."),
     ],
     "cta_title": "Start your recipe book today",
@@ -737,9 +741,13 @@ def nav(pg):
 """
 
 
-def downloads(t, url=PLAY_URL):
+def downloads(t, url=PLAY_URL, iphone=False):
+    """The Google Play button and, with [iphone], the notice of the coming iPhone version (not a link:
+    there is nothing to download yet)."""
+    soon = f"""
+        <span class="btn" role="link" aria-disabled="true">{icon('apple')}{escape(t['iphone_soon'])}</span>""" if iphone else ""
     return f"""<div class="hero-actions">
-        <a class="btn primary" href="{escape(url)}">{icon('play')}{escape(t['play'])}</a>
+        <a class="btn primary" href="{escape(url)}">{icon('play')}{escape(t['play'])}</a>{soon}
       </div>"""
 
 
@@ -830,7 +838,7 @@ def cta(pg):
   <div class="cta">
     <h2>{escape(t['cta_title'])}</h2>
     <p>{escape(t['cta_text'])}</p>
-    {downloads(t, pg.play_url)}
+    {downloads(t, pg.play_url, iphone=pg.key == 'home')}
   </div>
 </section>
 """
@@ -870,7 +878,7 @@ def home(t):
       <span class="chip primary">{icon('leaf')}{escape(t['badge'])}</span>
       <h1>{t['hero_title']}</h1>
       <p class="lead">{escape(t['hero_lead'])}</p>
-      {downloads(t)}
+      {downloads(t, iphone=True)}
       <div class="hero-badges">{badges}</div>
     </div>
     <div class="hero-phones">
