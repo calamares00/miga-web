@@ -1,6 +1,6 @@
 # Política de privacidad de Miga
 
-Última actualización: 27 de noviembre de 2026.
+Última actualización: 1 de enero de 2027.
 
 Miga es una app de recetario familiar y lista de la compra. Este documento explica qué datos maneja la app, adónde van y qué control tienes sobre ellos.
 
@@ -51,7 +51,7 @@ Todas se inician por una acción tuya o por una función que has activado. Ningu
 3. **Catálogo de packs de recetas.** Al abrir el catálogo o instalar un pack se descargan un listado público y el archivo del pack desde miga.calamares.org (o desde el catálogo alternativo que configures). No se envían datos tuyos.
 
    Con el catálogo oficial, la app también lee de miga-stats.calamares.org cuántas veces se ha instalado cada pack y, cuando instalas uno nuevo (no al actualizarlo), envía allí solo el identificador del pack para sumar una instalación. No se envía ningún dato tuyo ni de tu dispositivo. Para contar cada instalación una sola vez al día, el servidor guarda una huella cifrada de la fecha, tu dirección IP y el pack, que no permite recuperar la IP y se borra cada día; solo se conservan totales por pack y día. Puedes desactivarlo en Ajustes → Packs de recetas → Contribuir al contador de instalaciones.
-4. **Servidor de sincronización propio (opcional).** Si añades una conexión a un servidor que alojas tú (miga-server), los libros, recetas y fotos que vincules y, si lo activas, la lista de la compra (con el nombre que pongas como autor) se envían solo a ese servidor. La app sincroniza al abrirse, periódicamente en segundo plano y cada pocos segundos mientras ves una lista compartida. Las invitaciones por QR contienen la dirección del servidor, el espacio compartido y un token de acceso: quien escanee el código puede leer y modificar ese espacio. Si el servidor usa http:// fuera de tu red local, la app te avisa de que la conexión no está cifrada.
+4. **Servidor de sincronización propio (opcional).** Si añades una conexión a un servidor que alojas tú (miga-server), los libros, recetas y fotos que vincules y, si lo activas, la lista de la compra (con el nombre que pongas como autor) se envían solo a ese servidor. La app sincroniza al abrirse, periódicamente en segundo plano y cada pocos segundos mientras ves una lista compartida. Las invitaciones por QR contienen la dirección del servidor, el espacio compartido y un token de acceso: quien escanee el código puede leer y modificar ese espacio. Si el servidor usa http:// fuera de tu red local, la app te avisa de que la conexión no está cifrada. Con cada petición la app envía a tu servidor la marca y el modelo del móvil (por ejemplo «Google Pixel 8», sin ningún identificador del aparato) para que su administrador sepa desde qué móvil se conecta cada uno; si el servidor lo pregunta y lo escribes, también el nombre que le digas («¿Cómo te llamas?»). Los libros que dejes «En línea» se consultan bajo demanda: la app envía a tu servidor lo que buscas y filtras en ellos y le pide las recetas que abres; guarda en el móvil las últimas recetas abiertas y las que descargues para usarlas sin conexión. Tus favoritas y valoraciones de esas recetas se quedan en el móvil.
 5. **Importar desde una URL.** La app descarga la página que indiques y, si trae la receta en formato estándar (schema.org), también su foto. Solo si no lo trae y usas IA, envía el texto de la página al proveedor elegido (ver punto 1). Con una publicación de Instagram descarga además su versión para insertar en webs (para la foto sin el botón de reproducir) y, si el texto no trae la receta y tu proveedor admite audio, el vídeo: de él saca solo el audio, y el vídeo se borra en cuanto termina. Con un vídeo de YouTube descarga su página pública (o, si no se puede, sus datos básicos de YouTube: título, canal y miniatura), su miniatura y, si la descripción enlaza a la web del autor, esa página; el vídeo no se descarga. Si sigues canales de YouTube, perfiles de Instagram o webs de recetas en **Favoritos**, al abrir Favoritos o uno de ellos (como mucho una vez por hora, o cuando pulsas Actualizar) la app descarga su página pública, sus últimas publicaciones (el feed público del canal; la versión para insertar en webs del perfil; el feed de la web y, si la web usa WordPress, su API pública, también para «Ver más recetas» y para buscar en ella) y sus miniaturas. Lo que escribes al buscar en una web se envía solo a esa web. Lo que sigues y guardas se queda en tu móvil.
 6. **Reportes y contacto.** Si reportas un contenido generado con IA o informas de un problema, la app abre tu correo con el mensaje para miga@calamares.org ya escrito; tú decides si lo envías.
 
@@ -69,6 +69,19 @@ Al compartir un libro o una receta como archivo («Compartir libro», «Comparti
 
 Con «Compartir enlace», el libro o la receta (con ese nombre) se cifra en tu dispositivo (AES-256-GCM) con una clave aleatoria y se sube cifrado a miga-share.calamares.org, donde se guarda 7 días y después se borra solo. La clave va únicamente en el propio enlace, tras el símbolo #, que los navegadores no envían al servidor: ni el servidor ni el desarrollador pueden leer el libro, solo quien tenga el enlace completo. Para limitar el número de enlaces por día, el servidor guarda una huella cifrada de la fecha y la dirección IP que se borra cada día.
 
+## En iPhone y iPad
+
+La app para iPhone y iPad maneja los mismos datos y hace las mismas conexiones. Cambia lo que depende del sistema:
+
+- **Dictado**: el reconocimiento lo hace el servicio de voz de Apple. Cuando el idioma lo permite se hace en el propio dispositivo; si no, el audio se envía a Apple para convertirlo en texto. Miga recibe el texto, no guarda el audio y te pide permiso para el micrófono y para el reconocimiento de voz.
+- **Cámara**: los códigos de barras y QR se leen en el dispositivo; la imagen no se guarda ni se envía.
+- **Face ID o Touch ID**: si activas el bloqueo, la verificación la hace el sistema. Miga solo recibe un "sí" o un "no".
+- **Claves de API**: se cifran con una clave guardada en el llavero del dispositivo.
+- **Avisos**: solo los de los temporizadores del modo cocina.
+- **Copias del sistema**: la copia de iCloud o la que hagas en un ordenador puede incluir los datos de la app, como con cualquier otra. Miga no tiene acceso a esa copia.
+- **Copia automática y sincronización**: la carpeta de la copia la eliges tú en Archivos. El sistema decide cuándo deja trabajar a la app en segundo plano; Miga hace entonces la copia o sincroniza con tu servidor, o al abrirla.
+- **Informe de fallos**: Miga no guarda un informe propio. Los datos de diagnóstico los gestiona el sistema según tus ajustes.
+
 ## Conservación y borrado
 
 Los datos se conservan mientras tengas la app instalada. Puedes:
@@ -77,10 +90,6 @@ Los datos se conservan mientras tengas la app instalada. Puedes:
 - quitar tus claves de IA en Ajustes;
 - eliminar conexiones de sincronización (los datos que ya estén en tu servidor dependen de ti como administrador);
 - borrarlo todo desinstalando la app o limpiando sus datos desde los ajustes de Android.
-
-## Esta web
-
-La web de Miga (miga.calamares.org) cuenta las visitas con **Cloudflare Web Analytics**, sin cookies y sin guardar datos que te identifiquen: solo páginas vistas, de qué web llegas, país, tipo de dispositivo y navegador, y tiempos de carga, en datos agregados. No se usa para publicidad ni se cruza con otros datos. La app no incluye esta medición.
 
 ## Menores de edad
 
