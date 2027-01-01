@@ -1,6 +1,6 @@
 # Miga privacy policy
 
-Last updated: 27 November 2026.
+Last updated: 1 January 2027.
 
 Miga is a family recipe book and shopping list app. This document explains what data the app handles, where it goes and what control you have over it.
 
@@ -51,7 +51,7 @@ All of them start from an action of yours or a feature you have turned on. None 
 3. **Recipe packs catalogue.** When you open the catalogue or install a pack, a public listing and the pack file are downloaded from miga.calamares.org (or from the alternative catalogue you set up). None of your data is sent.
 
    With the official catalogue, the app also reads from miga-stats.calamares.org how many times each pack has been installed and, when you install a new one (not when updating it), sends there only the pack's identifier to add one install. No data about you or your device is sent. To count each install only once a day, the server keeps an encrypted fingerprint of the date, your IP address and the pack, which cannot be turned back into the IP and is deleted every day; only totals per pack and day are kept. You can turn it off in Settings → Recipe packs → Contribute to the install counter.
-4. **Your own sync server (optional).** If you add a connection to a server you host yourself (miga-server), the books, recipes and photos you link and, if you turn it on, the shopping list (with the name you set as author) are sent only to that server. The app syncs when it opens, periodically in the background and every few seconds while you view a shared list. QR invitations contain the server address, the shared space and an access token: whoever scans the code can read and change that space. If the server uses http:// outside your local network, the app warns you that the connection is not encrypted.
+4. **Your own sync server (optional).** If you add a connection to a server you host yourself (miga-server), the books, recipes and photos you link and, if you turn it on, the shopping list (with the name you set as author) are sent only to that server. The app syncs when it opens, periodically in the background and every few seconds while you view a shared list. QR invitations contain the server address, the shared space and an access token: whoever scans the code can read and change that space. If the server uses http:// outside your local network, the app warns you that the connection is not encrypted. With each request the app sends your server the phone's make and model (for example "Google Pixel 8", with no device identifier) so its administrator knows which phone each connection comes from; if the server asks and you type it, also the name you give it ("What's your name?"). Books you keep "Online" are browsed on demand: the app sends your server what you search and filter in them and asks it for the recipes you open; it keeps on the phone the last recipes opened and the ones you download to use offline. Your favourites and ratings of those recipes stay on the phone.
 5. **Import from a URL.** The app downloads the page you enter and, if it carries the recipe in the standard format (schema.org), its photo too. Only when it does not, and you use AI, is the page text sent to the chosen provider (see point 1). For an Instagram post it also downloads its version for embedding in websites (for the photo without the play button) and, if the text has no recipe and your provider takes audio, the video: only its audio is taken out, and the video is deleted as soon as that is done. For a YouTube video it downloads its public page (or, when that is not possible, its basic data from YouTube: title, channel and thumbnail), its thumbnail and, if the description links to the author's website, that page; the video itself is not downloaded. If you follow YouTube channels, Instagram profiles or recipe websites in **Favourites**, when you open Favourites or one of them (at most once an hour, or when you tap Refresh) the app downloads their public page, their latest posts (the channel's public feed; the profile's version for embedding in websites; the website's feed and, if it uses WordPress, its public API, also for "More recipes" and for searching it) and their thumbnails. What you type to search a website is sent only to that website. What you follow and save stays on your phone.
 6. **Reports and contact.** If you report AI-generated content or a problem, the app opens your email app with the message to miga@calamares.org already written; you decide whether to send it.
 
@@ -69,6 +69,19 @@ Sharing a book or a recipe as a file ("Share book", "Share recipe") leaves out y
 
 With "Share link", the book or recipe (with that name) is encrypted on your device (AES-256-GCM) with a random key and uploaded encrypted to miga-share.calamares.org, where it is kept for 7 days and then deleted automatically. The key is only in the link itself, after the # sign, which browsers never send to the server: neither the server nor the developer can read the book, only whoever has the whole link. To limit the number of links per day, the server keeps an encrypted fingerprint of the date and the IP address that is deleted every day.
 
+## On iPhone and iPad
+
+The app for iPhone and iPad handles the same data and makes the same connections. What depends on the system changes:
+
+- **Dictation**: recognition is done by Apple's speech service. When the language allows it, it happens on the device itself; otherwise the audio is sent to Apple to be turned into text. Miga receives the text, does not store the audio and asks your permission for the microphone and for speech recognition.
+- **Camera**: barcodes and QR codes are read on the device; the image is neither stored nor sent.
+- **Face ID or Touch ID**: if you turn on the lock, verification is done by the system. Miga only receives a "yes" or a "no".
+- **API keys**: they are encrypted with a key kept in the device's keychain.
+- **Notifications**: only those of the cooking mode timers.
+- **System backups**: the iCloud backup, or the one you make on a computer, may include the app's data, as with any other app. Miga has no access to that backup.
+- **Automatic backup and sync**: you choose the backup folder in Files. The system decides when it lets the app work in the background; Miga then makes the backup or syncs with your server, or does so when you open it.
+- **Crash reports**: Miga keeps no report of its own. Diagnostic data is handled by the system according to your settings.
+
 ## Retention and deletion
 
 Data is kept while the app is installed. You can:
@@ -77,10 +90,6 @@ Data is kept while the app is installed. You can:
 - remove your AI keys in Settings;
 - delete sync connections (data already on your server is up to you as its administrator);
 - delete everything by uninstalling the app or clearing its data in Android settings.
-
-## This website
-
-Miga's website (miga.calamares.org) counts visits with **Cloudflare Web Analytics**, without cookies and without storing data that identifies you: only pages viewed, the website you came from, country, device type and browser, and load times, as aggregated data. It is not used for advertising or combined with other data. The app does not include this measurement.
 
 ## Children
 
